@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة HZ</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="logo.png">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <img src="logo.png" alt="HZ Store Logo" class="brand-logo" onclick="app.navigate('home')" style="height: 50px; cursor: pointer; border-radius: 8px;">
+            <ul class="nav-links">
+                <li><a href="#home" onclick="app.navigate('home')">الرئيسية</a></li>
+                <li><a href="#products" onclick="app.navigate('products')">المنتجات</a></li>
+                <li><a id="nav-cart-btn" href="#" onclick="app.toggleCart()">🛒 المشتريات (<span id="cart-count">0</span>)</a></li>
+                <li><a href="#" onclick="app.openTrackOrderModal()">📦 تتبع/إلغاء الطلب</a></li>
+                <li><a href="#admin-login" onclick="app.navigate('admin-login')">الإدارة</a></li>
+                <li>
+                    <button id="theme-toggle" class="btn-icon">
+                        <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                        <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div id="top-ad-banner" class="ad-container" style="display: none;">
+        <a id="top-ad-link" href="#" target="_blank" onclick="app.trackAdClick('banner')">
+            <img id="top-ad-image" src="" alt="إعلان">
+            <div class="ad-label">إعلان ممول</div>
+        </a>
+    </div>
+
+    <main id="app-content">
+        <section id="view-home" class="view active">
+            <div class="hero">
+                <h2>مرحباً بك في منصة HZ</h2>
+                <p>أفضل المنتجات بأفضل الأسعار. تسوق الآن واستمتع بتجربة فريدة.</p>
+                <button class="btn-primary" onclick="app.navigate('products')">تصفح المنتجات</button>
+            </div>
+        </section>
+
+        <section id="view-products" class="view">
+            <div class="products-layout">
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be injected here -->
+                </div>
+                
+                <aside class="sidebar">
+                    <div id="sidebar-ad" class="ad-container" style="display: none;">
+                        <a id="sidebar-ad-link" href="#" target="_blank" onclick="app.trackAdClick('sidebar')">
+                            <img id="sidebar-ad-image" src="" alt="إعلان جانبي">
+                            <div class="ad-label">إعلان ممول</div>
+                        </a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="view-admin-login" class="view">
+            <div class="auth-card glass-panel">
+                <h2>دخول الإدارة</h2>
+                <p>يرجى إدخال رمز الوصول للمتابعة</p>
+                <div class="form-group">
+                    <input type="password" id="admin-passcode" placeholder="رمز الوصول">
+                </div>
+                <button class="btn-primary full-width" onclick="app.loginAdmin()">دخول</button>
+                <p id="admin-error" class="error-text" style="display:none;">الرمز غير صحيح</p>
+            </div>
+        </section>
+
+        <section id="view-admin-dashboard" class="view">
+            <div class="admin-header">
+                <h2>لوحة التحكم</h2>
+                <button class="btn-danger" onclick="app.logoutAdmin()">تسجيل الخروج</button>
+            </div>
+
+            <!-- Out of stock alert -->
+            <div id="admin-out-of-stock-alert" class="glass-panel" style="display:none; background-color: var(--danger-color); color: white; text-align: center; margin-bottom: 1.5rem; padding: 0.75rem; border-radius: 8px;">
+                ⚠️ <strong>تنبيه الإدارة:</strong> هناك منتجات نفذت كميتها بالكامل! يرجى مراجعة تبويب (إدارة المنتجات) لتحديثها أو مسحها.
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="app.switchAdminTab('tab-orders')">الطلبات المقبولة</button>
+                <button class="tab-btn" onclick="app.switchAdminTab('tab-products')">إدارة المنتجات</button>
+                <button class="tab-btn" onclick="app.switchAdminTab('tab-ads')">الإعلانات والربح (محمي)</button>
+            </div>
+            
+            <div class="admin-tab-content">
+                <div id="tab-orders" class="admin-tab active glass-panel">
+                    <h3>سجل الطلبات الحالية</h3>
+                    <div class="table-responsive">
+                        <table class="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>المنتجات (السلة)</th>
+                                    <th>الاسم</th>
+                                    <th>الهاتف</th>
+                                    <th>العنوان</th>
+                                    <th>الإجمالي</th>
+                                    <th>التاريخ</th>
+                                    <th>حالة الطلب</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-list">
+                                <!-- Orders injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-products" class="admin-tab glass-panel">
+                    <h3>إضافة منتج جديد</h3>
+                    <form id="add-product-form" onsubmit="app.addProduct(event)" class="add-product-form admin-grid">
+                        <div>
+                            <div class="form-group">
+                                <label>اسم المنتج</label>
+                                <input type="text" id="new-product-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>السعر (ج.م)</label>
+                                <input type="number" id="new-product-price" min="0" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>الكمية المتاحة</label>
+                                <input type="number" id="new-product-stock" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>صورة المنتج (من الجهاز)</label>
+                                <input type="file" id="new-product-img" accept="image/*" required>
+                            </div>
+                            <button type="submit" class="btn-primary full-width mt-4" id="btn-add-product">إضافة المنتج</button>
+                        </div>
+                    </form>
+
+                    <h3 class="mt-4">المنتجات الحالية</h3>
+                    <div class="table-responsive mt-4">
+                        <table class="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>صورة</th>
+                                    <th>اسم المنتج</th>
+                                    <th>السعر</th>
+                                    <th>الكمية المتاحة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-list">
+                                <!-- Products injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-ads" class="admin-tab glass-panel">
+                    <div id="ads-auth-section" class="auth-card" style="margin: 2rem auto; box-shadow: none; border: 1px solid var(--border-color); background: var(--bg-color);">
+                        <h2 style="color: var(--primary-color);">مسار الإعلانات والربح</h2>
+                        <p>يرجى إدخال كلمة المرور للوصول لهذه الصفحة</p>
+                        <div class="form-group">
+                            <input type="password" id="ads-passcode" placeholder="رمز الوصول">
+                        </div>
+                        <button class="btn-primary full-width" onclick="app.loginAds()">تأكيد الدخول</button>
+                        <p id="ads-error" class="error-text" style="display:none;">كلمة المرور غير صحيحة</p>
+                    </div>
+
+                    <div id="ads-content-section" style="display:none;">
+                        <div class="dashboard-stats" style="margin-bottom: 2rem;">
+                            <div class="stat-card">
+                                <h3 style="font-size:1rem; color:var(--text-muted);">أرباح اليوم</h3>
+                                <p id="stat-daily-profit" class="stat-value">0 ج.م</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 style="font-size:1rem; color:var(--text-muted);">أرباح هذا الشهر</h3>
+                                <p id="stat-monthly-profit" class="stat-value">0 ج.م</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 style="font-size:1rem; color:var(--text-muted);">أرباح هذه السنة</h3>
+                                <p id="stat-yearly-profit" class="stat-value">0 ج.م</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-stats" style="margin-bottom: 2rem;">
+                            <div class="stat-card" style="background:var(--bg-color);">
+                                <h3>إجمالي الطلبات (تراكمي)</h3>
+                                <p id="stat-cod-profit" class="stat-value" style="font-size:1.2rem;">0 ج.م</p>
+                            </div>
+                            <div class="stat-card" style="background:var(--bg-color);">
+                                <h3>إجمالي الإعلانات (تراكمي)</h3>
+                                <p id="stat-ad-profit" class="stat-value" style="font-size:1.2rem;">0 ج.م</p>
+                            </div>
+                            <div class="stat-card total-profit">
+                                <h3>إجمالي الأرباح الكلي المكتسب</h3>
+                                <p id="stat-total-profit" class="stat-value">0 ج.م</p>
+                            </div>
+                        </div>
+
+                        <h3>إعدادات الإعلانات</h3>
+                        <div class="admin-grid mt-4">
+                            <div class="ad-manager-section">
+                                <h4>اعلان البانر الرئيسي</h4>
+                                <div class="form-group">
+                                    <label>تغيير الصورة (من الجهاز)</label>
+                                    <input type="file" id="admin-banner-img" accept="image/*">
+                                    <img id="preview-banner" src="" class="product-thumb mt-4" style="display:none; width: 100px; height: auto;">
+                                </div>
+                                <div class="form-group">
+                                    <label>الرابط الوجهة</label>
+                                    <input type="text" id="admin-banner-link" placeholder="https://external-site.com">
+                                </div>
+                                <p>النقرات: <span id="clicks-banner" style="font-weight:bold; color:var(--primary-color);">0</span></p>
+                            </div>
+                            
+                            <div class="ad-manager-section">
+                                <h4>الاعلان الجانبي</h4>
+                                <div class="form-group">
+                                    <label>تغيير الصورة (من الجهاز)</label>
+                                    <input type="file" id="admin-sidebar-img" accept="image/*">
+                                    <img id="preview-sidebar" src="" class="product-thumb mt-4" style="display:none; width: 100px; height: auto;">
+                                </div>
+                                <div class="form-group">
+                                    <label>الرابط الوجهة</label>
+                                    <input type="text" id="admin-sidebar-link" placeholder="https://external-site.com">
+                                </div>
+                                <p>النقرات: <span id="clicks-sidebar" style="font-weight:bold; color:var(--primary-color);">0</span></p>
+                            </div>
+
+                            <div class="ad-manager-section">
+                                <h4>الاعلان المنبثق (للزوار الجدد)</h4>
+                                <div class="form-group">
+                                    <label>تغيير الصورة (من الجهاز)</label>
+                                    <input type="file" id="admin-popup-img" accept="image/*">
+                                    <img id="preview-popup" src="" class="product-thumb mt-4" style="display:none; width: 100px; height: auto;">
+                                </div>
+                                <div class="form-group">
+                                    <label>الرابط الوجهة</label>
+                                    <input type="text" id="admin-popup-link" placeholder="https://external-site.com">
+                                </div>
+                                <p>النقرات: <span id="clicks-popup" style="font-weight:bold; color:var(--primary-color);">0</span></p>
+                            </div>
+                        </div>
+                        <button class="btn-primary mt-4 full-width" onclick="app.saveAds()">حفظ إعدادات الإعلانات وجاري الرفع...</button>
+                        <p id="ad-save-success" class="success-text text-center mt-4" style="display:none; font-size:1.1rem;">تم الحفظ بنجاح وتحديث النظام!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="cart-sidebar" class="sidebar-panel glass-panel">
+        <div class="cart-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:1rem; margin-bottom:1rem;">
+            <h2>سلة المشتريات</h2>
+            <button class="close-btn" style="position:static;" onclick="app.toggleCart()">&times;</button>
+        </div>
+        <div id="cart-items" class="cart-items-container" style="flex:1; overflow-y:auto;">
+        </div>
+        <div class="cart-footer" style="border-top:1px solid var(--border-color); padding-top:1rem; margin-top:1rem;">
+            <h3>الإجمالي: <span id="cart-total" style="color:var(--primary-color);">0</span> ج.م</h3>
+            <button class="btn-primary full-width mt-4" id="btn-checkout-cart" onclick="app.openCheckoutFromCart()">إتمام الطلب</button>
+        </div>
+    </div>
+
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="app.closeCheckout()">&times;</span>
+            <h2>بيانات التوصيل</h2>
+            <div class="product-summary">سيتم طلب <span id="checkout-items-count"></span> منتجات بإجمالي <span id="checkout-total-price"></span> ج.م</div>
+            <form id="checkout-form" onsubmit="app.submitCartOrder(event)" class="mt-4">
+                <div class="form-group">
+                    <label>الاسم بالكامل</label>
+                    <input type="text" id="order-name" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="order-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>المحافظة</label>
+                    <select id="order-gov" required onchange="app.updateCities()">
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المركز / المدينة</label>
+                    <select id="order-city" required>
+                        <option value="">اختر المركز/المدينة أولاً</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>العنوان التفصيلي (اسم الشارع، رقم المنزل، الخ)</label>
+                    <textarea id="order-address" rows="2" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary full-width">تأكيد الطلب الآن</button>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="edit-product-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="app.closeEditProductModal()">&times;</span>
+            <h2>تعديل المنتج</h2>
+            <form id="edit-product-form" onsubmit="app.submitEditProduct(event)" class="mt-4">
+                <input type="hidden" id="edit-product-id">
+                <div class="form-group text-right">
+                    <label>اسم المنتج</label>
+                    <input type="text" id="edit-product-name" required>
+                </div>
+                <div class="form-group text-right">
+                    <label>السعر (ج.م)</label>
+                    <input type="number" id="edit-product-price" min="0" required>
+                </div>
+                <div class="form-group text-right">
+                    <label>الكمية المتاحة</label>
+                    <input type="number" id="edit-product-stock" min="0" required>
+                </div>
+                <div class="form-group text-right">
+                    <label>تغيير الصورة (اختياري)</label>
+                    <input type="file" id="edit-product-img" accept="image/*">
+                    <img id="edit-product-preview" src="" class="product-thumb mt-2" style="display:none; width: 100px; height: auto;">
+                </div>
+                <button type="submit" class="btn-primary full-width mt-4" id="btn-edit-product">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="track-order-modal" class="modal">
+        <div class="modal-content glass-panel text-center">
+            <span class="close-btn" onclick="app.closeTrackOrderModal()">&times;</span>
+            <h2>تتبع وإلغاء طلباتي</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">أدخل رقم هاتفك للبحث عن طلباتك الجاري تجهيزها (التي لم يتم شحنها بعد)</p>
+            <div class="form-group mt-4">
+                <input type="tel" id="track-order-phone" placeholder="أدخل رقم الموبايل 01..." required style="text-align:center; font-size:1.2rem;">
+            </div>
+            <button class="btn-primary full-width mt-2" id="btn-track-order" onclick="app.fetchGuestOrders()">بحث عن طلباتي</button>
+            <div id="track-results" class="mt-4" style="text-align:right;"></div>
+        </div>
+    </div>
+
+    <div id="success-modal" class="modal">
+        <div class="modal-content glass-panel text-center">
+            <h2 class="text-success">تم تأكيد الطلب بنجاح!</h2>
+            <p>سوف يتم التواصل معك قريباً.</p>
+            <button class="btn-primary mt-4" onclick="app.closeSuccessModal()">العودة للترئيسية</button>
+        </div>
+    </div>
+
+    <div id="popup-ad-modal" class="modal">
+        <div class="modal-content ad-modal text-center">
+            <span class="close-btn" onclick="app.closeAdModal()">&times;</span>
+            <h2>إعلان مميز</h2>
+            <div id="popup-ad-container" class="mt-4">
+                <a id="popup-ad-link" href="#" target="_blank" onclick="app.trackAdClick('popup')">
+                    <img id="popup-ad-image" src="" alt="إعلان منبثق" style="max-width: 100%; border-radius: 8px;">
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
